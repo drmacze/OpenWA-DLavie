@@ -305,6 +305,18 @@ export class DockerService implements OnModuleInit {
         });
       });
 
+      // Ensure openwa-network exists before creating container
+      try {
+        const networks = await this.docker.listNetworks({ filters: { name: ['openwa-network'] } });
+        const networkExists = networks.some((n: { Name: string }) => n.Name === 'openwa-network');
+        if (!networkExists) {
+          await this.docker.createNetwork({ Name: 'openwa-network', Driver: 'bridge' });
+          this.logger.log('Created Docker network: openwa-network');
+        }
+      } catch (error) {
+        this.logger.warn('Could not ensure openwa-network exists', String(error));
+      }
+
       // Create volume if needed
       if (spec.volumes) {
         for (const vol of spec.volumes) {
