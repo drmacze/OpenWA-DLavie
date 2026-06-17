@@ -203,6 +203,7 @@ export class DockerService implements OnModuleInit {
         alias: 'redis', // DNS alias for resolution
         cmd: ['redis-server', '--appendonly', 'yes'],
         volumes: [{ name: 'openwa_redis-data', path: '/data' }],
+        ports: [{ container: 6379, host: 6379 }],
         healthcheck: {
           test: ['CMD', 'redis-cli', 'ping'],
           interval: 5000000000, // 5s in nanoseconds
@@ -221,6 +222,7 @@ export class DockerService implements OnModuleInit {
         // Use hardcoded defaults for built-in container (don't inherit SQLite paths)
         env: ['POSTGRES_USER=openwa', 'POSTGRES_PASSWORD=openwa', 'POSTGRES_DB=openwa'],
         volumes: [{ name: 'openwa_postgres-data', path: '/var/lib/postgresql/data' }],
+        ports: [{ container: 5432, host: 5432 }],
         healthcheck: {
           test: ['CMD-SHELL', 'pg_isready -U openwa'],
           interval: 5000000000,
@@ -238,8 +240,8 @@ export class DockerService implements OnModuleInit {
         alias: 'minio',
         cmd: ['server', '/data', '--console-address', ':9001'],
         env: [
-          `MINIO_ROOT_USER=${process.env.S3_ACCESS_KEY || 'minioadmin'}`,
-          `MINIO_ROOT_PASSWORD=${process.env.S3_SECRET_KEY || 'minioadmin'}`,
+          `MINIO_ROOT_USER=${process.env.S3_ACCESS_KEY_ID || 'minioadmin'}`,
+          `MINIO_ROOT_PASSWORD=${process.env.S3_SECRET_ACCESS_KEY || 'minioadmin'}`,
         ],
         volumes: [{ name: 'openwa_minio-data', path: '/data' }],
         ports: [
