@@ -42,3 +42,9 @@ externalPort = 80
 deploymentTarget = "vm"
 run = ["bash", "-c", "node dist/main & cd dashboard && npx vite preview --host 0.0.0.0 --port 5000"]
 build = ["bash", "-c", "npm run build && npm run dashboard:build"]
+
+[userenv]
+
+[userenv.shared]
+PUPPETEER_EXECUTABLE_PATH = "/home/runner/chromium-bin"
+PUPPETEER_ARGS = "--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-accelerated-2d-canvas,--no-first-run,--no-zygote,--disable-gpu"
