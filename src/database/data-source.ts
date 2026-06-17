@@ -6,11 +6,20 @@ config();
 
 const dbType = process.env.DATABASE_TYPE || 'sqlite';
 
+// Data-layer entities only — auth/audit entities live in the main SQLite connection
+// and must NOT be included here (they use SQLite-specific column types).
+const dataEntities = [
+  __dirname + '/../modules/session/**/*.entity{.ts,.js}',
+  __dirname + '/../modules/webhook/**/*.entity{.ts,.js}',
+  __dirname + '/../modules/message/**/*.entity{.ts,.js}',
+  __dirname + '/../modules/template/**/*.entity{.ts,.js}',
+];
+
 // SQLite configuration
 const sqliteDataSource = new DataSource({
   type: 'sqlite',
   database: process.env.DATABASE_NAME || './data/openwa.sqlite',
-  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+  entities: dataEntities,
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
   synchronize: false,
   logging: process.env.DATABASE_LOGGING === 'true',
@@ -24,9 +33,9 @@ const postgresDataSource = new DataSource({
   username: process.env.DATABASE_USERNAME,
   password: process.env.DATABASE_PASSWORD,
   database: process.env.DATABASE_NAME || 'openwa',
-  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+  entities: dataEntities,
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
-  synchronize: false, // Never auto-sync in production
+  synchronize: false,
   logging: process.env.DATABASE_LOGGING === 'true',
   ssl:
     process.env.DATABASE_SSL === 'true'

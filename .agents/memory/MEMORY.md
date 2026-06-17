@@ -1,0 +1,2 @@
+- [Restart fix](restart-fix.md) — nest start --watch keeps tsc watcher alive after process.exit(0); use node dist/main loop instead
+- [Migration setup](migration-setup.md) — data-source.ts must exclude auth/audit entities (SQLite-only datetime type); data-layer entities only

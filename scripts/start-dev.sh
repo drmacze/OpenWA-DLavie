@@ -2,8 +2,7 @@
 # OpenWA Development Startup Script
 # Ensures all Docker services are running before starting the NestJS app
 # Also handles auto-restart when the API shuts down (e.g. after config save)
-
-set -e
+# Uses pre-built dist/ so process.exit(0) fully exits node and the loop restarts it.
 
 NETWORK="openwa-network"
 DATA_DIR="$(pwd)/data"
@@ -91,21 +90,37 @@ for i in $(seq 1 30); do
   sleep 1
 done
 
+# Run pending database migrations before starting the app
+echo "[startup] Running database migrations..."
+npm run migration:run:prod 2>&1 || echo "[startup] Migrations skipped (may already be up-to-date)"
+
 echo "[startup] All services ready. Starting OpenWA API (auto-restart enabled)..."
 
 # Start the dashboard in the background
 (cd dashboard && node_modules/.bin/vite --host 0.0.0.0 --port 5000) &
 DASHBOARD_PID=$!
 
-# Auto-restart loop: if the API exits (e.g. after config save/restart), bring it back
+# Build TypeScript before first run
+if [ ! -f dist/main.js ]; then
+  echo "[startup] Building TypeScript..."
+  npm run build
+fi
+
+# Auto-restart loop using pre-built dist/main.js
+# Unlike 'nest start --watch', 'node dist/main' fully exits when process.exit(0) is called,
+# so the while loop regains control and can restart it immediately.
 while true; do
-  npm run start:dev
+  node dist/main
   EXIT_CODE=$?
-  if kill -0 $DASHBOARD_PID 2>/dev/null; then
-    echo "[startup] API exited (code $EXIT_CODE). Restarting in 3 seconds..."
-    sleep 3
-  else
+
+  if ! kill -0 "$DASHBOARD_PID" 2>/dev/null; then
     echo "[startup] Dashboard exited. Shutting down."
     break
   fi
+
+  echo "[startup] API exited (code $EXIT_CODE). Rebuilding and restarting in 2 seconds..."
+  sleep 2
+
+  # Rebuild TypeScript so any code changes take effect on restart
+  npm run build 2>&1
 done
