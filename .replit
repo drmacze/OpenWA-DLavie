@@ -22,13 +22,13 @@ args = "Start application"
 name = "Start application"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
-
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node_modules/.bin/concurrently -n api,dashboard -c blue,green \"npm run start:dev\" \"cd dashboard && node_modules/.bin/vite --host 0.0.0.0 --port 5000\""
+waitForPort = 5000
 
 [[ports]]
 localPort = 2785
@@ -46,5 +46,26 @@ build = ["bash", "-c", "npm run build && npm run dashboard:build"]
 [userenv]
 
 [userenv.shared]
-PUPPETEER_EXECUTABLE_PATH = "/home/runner/chromium-bin"
+PUPPETEER_EXECUTABLE_PATH = "/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium"
 PUPPETEER_ARGS = "--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-accelerated-2d-canvas,--no-first-run,--no-zygote,--disable-gpu"
+PORT = "2785"
+NODE_ENV = "development"
+DATABASE_TYPE = "sqlite"
+DATABASE_NAME = "./data/openwa.sqlite"
+DATABASE_SYNCHRONIZE = "true"
+DATABASE_LOGGING = "false"
+ENGINE_TYPE = "whatsapp-web.js"
+SESSION_DATA_PATH = "./data/sessions"
+PUPPETEER_HEADLESS = "true"
+WEBHOOK_TIMEOUT = "10000"
+WEBHOOK_MAX_RETRIES = "3"
+WEBHOOK_RETRY_DELAY = "5000"
+STORAGE_TYPE = "local"
+STORAGE_LOCAL_PATH = "./data/media"
+REDIS_ENABLED = "false"
+REDIS_BUILTIN = "false"
+QUEUE_ENABLED = "false"
+CACHE_ENABLED = "false"
+POSTGRES_BUILTIN = "false"
+MINIO_BUILTIN = "false"
+AUTO_START_SESSIONS = "false"
