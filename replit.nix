@@ -1,0 +1,34 @@
+{pkgs}: {
+  deps = [
+    pkgs.systemd
+    pkgs.libgbm
+    pkgs.cairo
+    pkgs.expat
+    pkgs.dbus
+    pkgs.libxkbcommon
+    pkgs.gtk3
+    pkgs.gdk-pixbuf
+    pkgs.pango
+    pkgs.alsa-lib
+    pkgs.xorg.libxcb
+    pkgs.xorg.libXtst
+    pkgs.xorg.libXfixes
+    pkgs.xorg.libXrender
+    pkgs.xorg.libXrandr
+    pkgs.xorg.libXi
+    pkgs.xorg.libXext
+    pkgs.xorg.libXcomposite
+    pkgs.xorg.libX11
+    pkgs.mesa
+    pkgs.xorg.libxshmfence
+    pkgs.xorg.libXdamage
+    pkgs.libdrm
+    pkgs.cups
+    pkgs.at-spi2-atk
+    pkgs.at-spi2-core
+    pkgs.atk
+    pkgs.nspr
+    pkgs.nss
+    pkgs.glib
+  ];
+}
